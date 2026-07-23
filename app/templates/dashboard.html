@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | SSH Security Dashboard{% endblock %}
+
+{% block content %}
+<section class="dashboard-header mb-4">
+  <div>
+    <h1 class="h3 mb-1">SSH &#23433;&#20840;&#24577;&#21183;&#24635;&#35272;</h1>
+    <p class="text-secondary mb-0">&#22522;&#20110; auth.log &#30340;&#30331;&#24405;&#12289;&#25915;&#20987;&#26469;&#28304;&#19982;&#26292;&#21147;&#30772;&#35299;&#36235;&#21183;&#20998;&#26512;</p>
+  </div>
+  <span class="status-pill"><i class="bi bi-database-check"></i> auth.log</span>
+</section>
+
+<section class="row g-3 mb-4">
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="metric-card metric-danger">
+      <div class="metric-icon"><i class="bi bi-shield-exclamation"></i></div>
+      <span class="metric-label">&#20170;&#26085;&#25915;&#20987;&#27425;&#25968;</span>
+      <strong class="metric-value">{{ "{:,}".format(data.failed_count) }}</strong>
+      <span class="metric-hint">Failed password events</span>
+    </div>
+  </div>
+  <div class="col-12 col-md-6 col-xl-4">
+    <div class="metric-card metric-success">
+      <div class="metric-icon"><i class="bi bi-person-check"></i></div>
+      <span class="metric-label">&#20170;&#26085;&#30331;&#24405;&#25104;&#21151;</span>
+      <strong class="metric-value">{{ "{:,}".format(data.accepted_count) }}</strong>
+      <span class="metric-hint">Accepted password events</span>
+    </div>
+  </div>
+  <div class="col-12 col-md-12 col-xl-4">
+    <div class="metric-card metric-warning">
+      <div class="metric-icon"><i class="bi bi-person-x"></i></div>
+      <span class="metric-label">&#26080;&#25928;&#29992;&#25143;&#23581;&#35797;</span>
+      <strong class="metric-value">{{ "{:,}".format(data.invalid_user_count) }}</strong>
+      <span class="metric-hint">Invalid user attempts</span>
+    </div>
+  </div>
+</section>
+
+<section class="row g-3 mb-4">
+  <div class="col-12 col-xl-8">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="h6 mb-0"><i class="bi bi-graph-up-arrow me-2"></i>&#25915;&#20987;&#36235;&#21183;&#25240;&#32447;&#22270;</h2>
+      </div>
+      <div class="chart-box">
+        <canvas id="attackTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-xl-4">
+    <div class="panel">
+      <div class="panel-header">
+        <h2 class="h6 mb-0"><i class="bi bi-globe2 me-2"></i>&#22269;&#23478;&#39292;&#22270;</h2>
+      </div>
+      <div class="chart-box chart-box-sm">
+        <canvas id="countryPieChart"></canvas>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="row g-3">
+  <div class="col-12 col-lg-4">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <h2 class="h6 mb-0"><i class="bi bi-hdd-network me-2"></i>Top5 IP</h2>
+      </div>
+      <div class="rank-list">
+        {% for item in data.top_ips %}
+        <div class="rank-item">
+          <span class="rank-index">{{ loop.index }}</span>
+          <span class="rank-name">{{ item.name }}</span>
+          <strong>{{ "{:,}".format(item.count) }}</strong>
+        </div>
+        {% else %}
+        <div class="empty-state">&#26242;&#26080; IP &#25968;&#25454;</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <h2 class="h6 mb-0"><i class="bi bi-people me-2"></i>Top5 &#29992;&#25143;&#21517;</h2>
+      </div>
+      <div class="rank-list">
+        {% for item in data.top_users %}
+        <div class="rank-item">
+          <span class="rank-index">{{ loop.index }}</span>
+          <span class="rank-name">{{ item.name }}</span>
+          <strong>{{ "{:,}".format(item.count) }}</strong>
+        </div>
+        {% else %}
+        <div class="empty-state">&#26242;&#26080;&#29992;&#25143;&#21517;&#25968;&#25454;</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <div class="panel h-100">
+      <div class="panel-header">
+        <h2 class="h6 mb-0"><i class="bi bi-clock-history me-2"></i>&#26368;&#36817;&#30331;&#24405;&#35760;&#24405;</h2>
+      </div>
+      {% if data.latest_login %}
+      <div class="login-record">
+        <div class="login-avatar"><i class="bi bi-person-check-fill"></i></div>
+        <div>
+          <div class="login-user">{{ data.latest_login.user or "unknown" }}</div>
+          <div class="text-secondary small">{{ data.latest_login.ip or "unknown ip" }}</div>
+        </div>
+      </div>
+      <dl class="record-meta">
+        <dt>&#30331;&#24405;&#26102;&#38388;</dt>
+        <dd>{{ data.latest_login.time }}</dd>
+        <dt>&#22269;&#23478; / &#22478;&#24066;</dt>
+        <dd>{{ data.latest_login.country or "Unknown" }} / {{ data.latest_login.city or "Unknown" }}</dd>
+      </dl>
+      {% else %}
+      <div class="empty-state">&#26242;&#26080;&#25104;&#21151;&#30331;&#24405;&#35760;&#24405;</div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<script>
+  window.dashboardData = {{ data | tojson }};
+</script>
+{% endblock %}

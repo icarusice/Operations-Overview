@@ -1,0 +1,5 @@
+Flask==3.0.3
+gunicorn==22.0.0
+python-dotenv==1.0.1
+geoip2==4.8.0
+openai==2.9.0
